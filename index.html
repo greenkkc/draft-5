@@ -1,14 +1,43 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Gongjoan cine - แอปพลิเคชันดูหนังสั้นบนมือถือ</title>
+
+  <!-- Mobile Web App / PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gongjoan cine">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0B0C10">
-  
-  <!-- Google Fonts: Prompt & Kanit -->
-<!-- ... existing code ... -->
-            bgDark: '#0B0C10',
-            cardDark: '#16171C',
-            cardHover: '#22242C',
-            accentRed: '#F5C518',
-            accentRedHover: '#E0B000',
+  <meta name="theme-color" content="#F5C518">
+
+  <!-- Google Fonts: Kanit & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            display: ['Kanit', 'sans-serif'],
+          },
+          colors: {
+            bgDark: '#090A0D',
+            cardDark: '#121318',
+            cardHover: '#1B1D24',
+            accentYellow: '#F5C518',
+            accentYellowHover: '#E0B000',
             starGold: '#F5C518',
           }
         }
@@ -17,51 +46,934 @@
   </script>
 
   <style>
-    /* Custom Scrollbar */
+    /* สไตล์สกรอลล์บาร์โทนดำ-เหลือง */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #0B0C10;
+      background: #090A0D;
     }
     ::-webkit-scrollbar-thumb {
-      background: #2C2F3A;
-      border-radius: 4px;
+      background: #2A2C35;
+      border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #F5C518;
     }
 
-    /* Hide scrollbar for category pills */
-<!-- ... existing code ... -->
-      <!-- 2. Mobile Top App Bar -->
-      <header class="sticky top-11 z-30 bg-[#0B0C10]/90 backdrop-blur-md px-4 py-2.5 border-b border-white/10">
-        <div class="flex items-center justify-between gap-2">
-          <button onclick="switchMobileTab('home')" class="flex items-center gap-2 text-left">
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#0B0C10] via-[#1C1E26] to-starGold border border-starGold/70 flex items-center justify-center shadow-md shadow-starGold/25">
-              <i class="fa-solid fa-play text-white text-xs ml-0.5 drop-shadow-[0_0_6px_rgba(245,197,24,0.75)]"></i>
-            </div>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+    .animate-heart {
+      animation: heartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    /* โลโก้ไอคอนโทน ดำ - ขาว - เหลือง */
+    .brand-icon-bwy {
+      background: linear-gradient(135deg, #090A0D 0%, #1D1F26 60%, #F5C518 160%);
+      border: 1px solid rgba(245, 197, 24, 0.65);
+      box-shadow: 0 4px 16px rgba(245, 197, 24, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-bgDark text-white font-sans antialiased selection:bg-accentYellow selection:text-black min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-20 right-4 left-4 sm:left-auto sm:bottom-6 sm:right-6 z-[110] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 1. Top App Bar (โทน ดำ - ขาว - เหลือง) -->
+  <header class="sticky top-0 z-30 bg-[#090A0D]/95 backdrop-blur-md border-b border-accentYellow/20">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button type="button" onclick="resetFilters()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl brand-icon-bwy flex items-center justify-center transition-transform group-hover:scale-105">
+          <i class="fa-solid fa-clapperboard text-accentYellow text-sm drop-shadow-[0_0_6px_rgba(255,255,255,0.45)]"></i>
+        </div>
+        <div>
+          <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-white leading-none block">
+            Gongjoan <span class="text-accentYellow">cine</span>
+          </span>
+          <span class="text-[10px] text-gray-400 tracking-wider uppercase flex items-center gap-1.5 mt-0.5">
+            <span id="realtime-status-dot" class="w-1.5 h-1.5 rounded-full bg-accentYellow inline-block"></span>
+            <span id="realtime-status-text">Realtime Sync Ready</span>
+          </span>
+        </div>
+      </button>
+
+      <!-- Search Input -->
+      <div class="relative flex-1 max-w-xs sm:max-w-sm">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="ค้นหารายการในคลัง..."
+          class="w-full bg-cardDark border border-white/15 focus:border-accentYellow rounded-full py-1.5 pl-9 pr-7 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none transition-colors"
+        >
+        <button type="button" id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-accentYellow text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-24">
+    <!-- Filter & Sort Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-white/10">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="category-filters">
+        <button type="button" data-cat="ทั้งหมด" class="cat-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-accentYellow text-black transition-all whitespace-nowrap">
+          ทั้งหมด
+        </button>
+        <button type="button" data-cat="หนังสั้น" class="cat-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-cardDark text-gray-300 hover:text-white border border-white/10 transition-all whitespace-nowrap">
+          หนังสั้น
+        </button>
+        <button type="button" data-cat="ไฮไลต์" class="cat-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-cardDark text-gray-300 hover:text-white border border-white/10 transition-all whitespace-nowrap">
+          ไฮไลต์
+        </button>
+        <button type="button" data-cat="รายการโปรด" class="cat-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-cardDark text-gray-300 hover:text-white border border-white/10 transition-all whitespace-nowrap">
+          รายการโปรด (<span id="fav-count-pill">0</span>)
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <span id="results-count" class="text-xs text-gray-400">แสดง 3 เรื่อง</span>
+        <select id="sort-select" onchange="renderMovies()" class="bg-cardDark border border-white/15 text-white text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-accentYellow">
+          <option value="order">ลำดับที่นำเข้า</option>
+          <option value="rating">คะแนนสูงสุด</option>
+          <option value="likes">ถูกใจมากที่สุด</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Section Title -->
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="font-display font-bold text-lg sm:text-2xl text-white flex items-center gap-2">
+        <span class="w-1.5 h-6 bg-accentYellow rounded-full inline-block"></span>
+        <span>รายการที่เลือกสรร • Gongjoan cine</span>
+      </h1>
+    </div>
+
+    <!-- Movies Grid -->
+    <div id="movies-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden py-16 text-center space-y-3 bg-cardDark/60 border border-white/10 rounded-2xl">
+      <div class="w-14 h-14 rounded-full bg-black border border-accentYellow/40 mx-auto flex items-center justify-center text-accentYellow text-xl">
+        <i class="fa-solid fa-film"></i>
+      </div>
+      <h2 class="font-display font-semibold text-base text-white">ไม่พบรายการที่ตรงกับตัวกรอง</h2>
+      <p class="text-xs text-gray-400">ลองล้างคำค้นหาหรือเลือกดูหมวดหมู่ทั้งหมด</p>
+      <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-accentYellow hover:bg-accentYellowHover text-black font-semibold text-xs transition-colors">
+        แสดงทั้งหมด
+      </button>
+    </div>
+  </main>
+
+  <!-- 3. Bottom Navigation Bar (Mobile Friendly) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#090A0D]/95 backdrop-blur-md border-t border-accentYellow/20">
+    <div class="max-w-5xl mx-auto px-6 py-2 flex items-center justify-around text-xs">
+      <button type="button" onclick="setQuickFilter('ทั้งหมด')" class="flex flex-col items-center gap-1 text-accentYellow font-semibold py-1 px-3">
+        <i class="fa-solid fa-house text-base"></i>
+        <span>หน้าหลัก</span>
+      </button>
+      <button type="button" onclick="setQuickFilter('รายการโปรด')" class="flex flex-col items-center gap-1 text-gray-400 hover:text-white py-1 px-3 transition-colors">
+        <i class="fa-solid fa-bookmark text-base"></i>
+        <span>รายการโปรด</span>
+      </button>
+      <button type="button" onclick="copyCurrentUrl()" class="flex flex-col items-center gap-1 text-gray-400 hover:text-accentYellow py-1 px-3 transition-colors">
+        <i class="fa-solid fa-share-nodes text-base"></i>
+        <span>แชร์แอป</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 4. Player, Rating & Realtime Comments Modal -->
+  <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
+    <div class="relative w-full max-w-4xl bg-cardDark border border-accentYellow/30 rounded-2xl shadow-2xl overflow-hidden my-auto animate-fade-in">
+      <!-- Modal Top Bar -->
+      <div class="flex items-center justify-between px-4 py-3 bg-[#090A0D] border-b border-white/10">
+        <div class="flex items-center gap-2 min-w-0 pr-2">
+          <span id="modal-category-badge" class="px-2.5 py-0.5 rounded-md bg-accentYellow text-black text-xs font-bold shrink-0">หนังสั้น</span>
+          <h3 id="modal-header-title" class="font-display font-semibold text-sm sm:text-base text-white truncate">ชื่อรายการ</h3>
+        </div>
+        <button type="button" onclick="closePlayerModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-accentYellow text-white hover:text-black flex items-center justify-center transition-colors shrink-0" title="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- YouTube Embed Player -->
+      <div class="relative bg-black aspect-video w-full">
+        <iframe
+          id="youtube-player-frame"
+          class="w-full h-full"
+          src=""
+          title="Gongjoan cine Video Player"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <!-- Details, Rating & Realtime Comments -->
+      <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 max-h-[55vh] overflow-y-auto">
+        <!-- Left: Info, Like, Favorite, Star Rating -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <span class="font-display font-bold text-lg tracking-tight text-white leading-none block">Gongjoan <span class="text-starGold">cine</span></span>
-              <span class="text-[9px] text-starGold/85 tracking-wider uppercase">Mobile App</span>
+              <h2 id="modal-title" class="font-display font-bold text-lg sm:text-xl text-white">ชื่อรายการ</h2>
+              <p class="text-xs text-gray-400 mt-0.5">
+                ช่อง / ผู้เผยแพร่: <span id="modal-channel" class="text-white font-medium">Gongjoan cine</span>
+                <span id="modal-start-badge" class="ml-2 px-2 py-0.5 rounded bg-accentYellow/15 text-accentYellow text-[11px] font-medium"></span>
+              </p>
             </div>
-          </button>
-<!-- ... existing code ... -->
-          background_color: '#0B0C10',
-          theme_color: '#F5C518',
-          icons: [
-            {
-              src: 'https://placehold.co/192x192/0B0C10/F5C518?text=GC',
-              sizes: '192x192',
-              type: 'image/png'
+            <a id="modal-external-yt" href="#" target="_blank" rel="noopener noreferrer" class="text-xs px-3 py-1.5 rounded-xl bg-white/10 hover:bg-accentYellow text-white hover:text-black font-medium transition-colors flex items-center gap-1.5">
+              <i class="fa-brands fa-youtube"></i>
+              <span>เปิดบน YouTube</span>
+            </a>
+          </div>
+
+          <p id="modal-synopsis" class="text-xs sm:text-sm text-gray-300 leading-relaxed"></p>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-white/10">
+            <button type="button" id="modal-like-btn" onclick="handleModalLike()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium transition-all">
+              <i id="modal-like-icon" class="fa-regular fa-heart"></i>
+              <span>ถูกใจ</span>
+              <span id="modal-like-count" class="px-2 py-0.5 rounded-full bg-black/40 text-xs font-bold">0</span>
+            </button>
+
+            <button type="button" id="modal-fav-btn" onclick="handleModalFavorite()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs sm:text-sm font-medium transition-all">
+              <i id="modal-fav-icon" class="fa-regular fa-bookmark"></i>
+              <span id="modal-fav-text">เพิ่มในรายการโปรด</span>
+            </button>
+          </div>
+
+          <!-- 1-5 Star Rating -->
+          <div class="bg-[#090A0D] border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-white">ให้คะแนน (1 - 5 ดาว)</div>
+              <div id="user-rating-status" class="text-[11px] text-gray-400 mt-0.5">แตะที่ดาวเพื่อให้คะแนน</div>
+              <div id="interactive-stars" class="flex items-center gap-1.5 mt-2">
+                <button type="button" data-star="1" class="star-btn text-xl text-gray-600 hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+                <button type="button" data-star="2" class="star-btn text-xl text-gray-600 hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+                <button type="button" data-star="3" class="star-btn text-xl text-gray-600 hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+                <button type="button" data-star="4" class="star-btn text-xl text-gray-600 hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+                <button type="button" data-star="5" class="star-btn text-xl text-gray-600 hover:scale-110 transition-transform"><i class="fa-solid fa-star"></i></button>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-display font-bold text-2xl sm:text-3xl text-accentYellow">
+                <span id="modal-avg-rating">5.0</span><span class="text-xs text-gray-400 font-normal">/5</span>
+              </div>
+              <div class="text-[11px] text-gray-400"><span id="modal-total-votes">1</span> โหวต</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Realtime Comments -->
+        <div class="lg:col-span-5 flex flex-col bg-[#090A0D] border border-white/10 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h4 class="font-semibold text-xs sm:text-sm text-white flex items-center gap-1.5">
+              <i class="fa-regular fa-comments text-accentYellow"></i>
+              <span>คอมเมนต์เรียลไทม์</span>
+            </h4>
+            <span id="comment-count-badge" class="text-[11px] bg-accentYellow/15 text-accentYellow px-2 py-0.5 rounded-full font-semibold">0</span>
+          </div>
+
+          <form onsubmit="submitComment(event)" class="space-y-2 mb-3">
+            <input
+              type="text"
+              id="comment-author-input"
+              placeholder="ชื่อของคุณ (ไม่บังคับ)"
+              maxlength="30"
+              class="w-full bg-cardDark border border-white/10 focus:border-accentYellow rounded-xl px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none"
+            >
+            <div class="flex gap-2">
+              <input
+                type="text"
+                id="comment-input"
+                placeholder="พิมพ์ความคิดเห็น..."
+                maxlength="200"
+                required
+                class="flex-1 bg-cardDark border border-white/10 focus:border-accentYellow rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none"
+              >
+              <button type="submit" class="bg-accentYellow hover:bg-accentYellowHover text-black font-bold px-3.5 py-2 rounded-xl text-xs transition-colors shrink-0">
+                ส่ง
+              </button>
+            </div>
+          </form>
+
+          <div id="comments-list" class="space-y-2 overflow-y-auto max-h-44 pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Firestore Realtime Sync (with safe local/memory fallback) -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      query,
+      where,
+      orderBy,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    // ตั้งค่า Firebase Config ของคุณที่นี่หากต้องการซิงก์ข้ามอุปกรณ์จริงผ่าน Firestore
+    // หากยังไม่ได้ใส่ apiKey ระบบจะทำงานในโหมดเรียลไทม์ภายในเครื่อง/หน่วยความจำโดยไม่เกิด Error
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const memoryCommentsByMovie = {
+      "7jyKlJbL8wU": [],
+      "jvUQIXGVrAA": [],
+      "Wd9imJLWOls": []
+    };
+
+    const commentListeners = new Set();
+    let firestoreDb = null;
+    let isCloudReady = false;
+    let activeRealtimeMovieId = null;
+    let unsubscribeSnapshot = null;
+
+    function formatRelativeTime(dateInput) {
+      if (!dateInput) return 'เมื่อสักครู่';
+      const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
+      if (Number.isNaN(date.getTime())) return 'เมื่อสักครู่';
+      const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+      if (diffSec < 15) return 'เมื่อสักครู่';
+      if (diffSec < 60) return `${diffSec} วินาทีที่แล้ว`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin} นาทีที่แล้ว`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} ชั่วโมงที่แล้ว`;
+      const diffDay = Math.floor(diffHr / 24);
+      return `${diffDay} วันที่แล้ว`;
+    }
+
+    function notifyCommentListeners(movieId, comments) {
+      commentListeners.forEach((cb) => {
+        try {
+          cb(movieId, comments);
+        } catch (err) {
+          // Ignore listener callback errors
+        }
+      });
+    }
+
+    function updateSyncStatusBadge(connected) {
+      const dot = document.getElementById('realtime-status-dot');
+      const text = document.getElementById('realtime-status-text');
+      if (!dot || !text) return;
+      if (connected) {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block';
+        text.textContent = 'Firestore Live';
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-accentYellow inline-block';
+        text.textContent = 'Realtime Sync Ready';
+      }
+    }
+
+    export function subscribeRealtimeComments(movieId, callback) {
+      const key = String(movieId);
+      activeRealtimeMovieId = key;
+      commentListeners.add(callback);
+
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      if (!memoryCommentsByMovie[key]) {
+        memoryCommentsByMovie[key] = [];
+      }
+
+      if (isCloudReady && firestoreDb) {
+        try {
+          const q = query(
+            collection(firestoreDb, 'gongjoan_cine_comments'),
+            where('movieId', '==', key),
+            orderBy('createdAt', 'desc')
+          );
+          unsubscribeSnapshot = onSnapshot(
+            q,
+            (snapshot) => {
+              const items = snapshot.docs.map((doc) => {
+                const data = doc.data();
+                const createdDate = data.createdAt && typeof data.createdAt.toDate === 'function'
+                  ? data.createdAt.toDate()
+                  : new Date();
+                return {
+                  id: doc.id,
+                  user: data.user || 'ผู้ชม Gongjoan cine',
+                  text: data.text || '',
+                  time: formatRelativeTime(createdDate)
+                };
+              });
+              memoryCommentsByMovie[key] = items;
+              notifyCommentListeners(key, items);
             },
-            {
-              src: 'https://placehold.co/512x512/0B0C10/FFFFFF?text=Gongjoan+cine',
-              sizes: '512x512',
-              type: 'image/png'
+            () => {
+              notifyCommentListeners(key, memoryCommentsByMovie[key]);
             }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-<!-- ... existing code ... -->
+          );
+          return;
+        } catch (err) {
+          // Fallback to memory list
+        }
+      }
+
+      notifyCommentListeners(key, memoryCommentsByMovie[key]);
+    }
+
+    export async function publishRealtimeComment(movieId, userName, commentText) {
+      const key = String(movieId);
+      const cleanUser = (userName || '').trim() || 'ผู้ชม Gongjoan cine';
+      const cleanText = (commentText || '').trim();
+      if (!cleanText) return false;
+
+      if (!memoryCommentsByMovie[key]) {
+        memoryCommentsByMovie[key] = [];
+      }
+
+      if (isCloudReady && firestoreDb) {
+        try {
+          await addDoc(collection(firestoreDb, 'gongjoan_cine_comments'), {
+            movieId: key,
+            user: cleanUser,
+            text: cleanText,
+            createdAt: serverTimestamp()
+          });
+          return true;
+        } catch (err) {
+          // Fallback to immediate local/memory update
+        }
+      }
+
+      const newItem = {
+        id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        user: cleanUser,
+        text: cleanText,
+        time: 'เมื่อสักครู่'
+      };
+      memoryCommentsByMovie[key].unshift(newItem);
+      notifyCommentListeners(key, memoryCommentsByMovie[key]);
+      return true;
+    }
+
+    window.GongjoanRealtimeComments = {
+      subscribe: subscribeRealtimeComments,
+      publish: publishRealtimeComment,
+      getActiveMovieId: () => activeRealtimeMovieId
+    };
+
+    try {
+      if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
+        const app = initializeApp(FIREBASE_CONFIG);
+        firestoreDb = getFirestore(app);
+        isCloudReady = true;
+        updateSyncStatusBadge(true);
+      } else {
+        isCloudReady = false;
+        updateSyncStatusBadge(false);
+      }
+    } catch (err) {
+      isCloudReady = false;
+      updateSyncStatusBadge(false);
+    }
+  </script>
+
+  <!-- Main Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. คลังรายการเฉพาะเรื่องที่คุณสั่งให้นำเข้า (3 รายการ YouTube)
+    // =========================================================================
+    const moviesData = [
+      {
+        id: "7jyKlJbL8wU",
+        title: "รายการนำเข้าที่ 1 (เริ่มนาทีที่ 17:08)",
+        channel: "YouTube • 7jyKlJbL8wU",
+        category: "หนังสั้น",
+        startSeconds: 1028,
+        ratingSum: 5.0,
+        votes: 1,
+        likes: 1,
+        isLiked: false,
+        isFavorite: false,
+        userRating: 0,
+        poster: "https://img.youtube.com/vi/7jyKlJbL8wU/hqdefault.jpg",
+        watchUrl: "https://www.youtube.com/watch?v=7jyKlJbL8wU&t=1028s",
+        synopsis: "วิดีโอที่คุณสั่งนำเข้าเข้าระบบ Gongjoan cine (ตั้งเวลาเริ่มต้นที่ 1028 วินาที / 17:08)"
+      },
+      {
+        id: "jvUQIXGVrAA",
+        title: "รายการนำเข้าที่ 2 (jvUQIXGVrAA)",
+        channel: "YouTube • jvUQIXGVrAA",
+        category: "ไฮไลต์",
+        startSeconds: 0,
+        ratingSum: 5.0,
+        votes: 1,
+        likes: 1,
+        isLiked: false,
+        isFavorite: false,
+        userRating: 0,
+        poster: "https://img.youtube.com/vi/jvUQIXGVrAA/hqdefault.jpg",
+        watchUrl: "https://www.youtube.com/watch?v=jvUQIXGVrAA",
+        synopsis: "วิดีโอที่คุณสั่งนำเข้าเข้าระบบ Gongjoan cine (รับชมตั้งแต่ต้นคลิป)"
+      },
+      {
+        id: "Wd9imJLWOls",
+        title: "รายการนำเข้าที่ 3 (เริ่มนาทีที่ 05:23)",
+        channel: "YouTube • Wd9imJLWOls",
+        category: "หนังสั้น",
+        startSeconds: 323,
+        ratingSum: 5.0,
+        votes: 1,
+        likes: 1,
+        isLiked: false,
+        isFavorite: false,
+        userRating: 0,
+        poster: "https://img.youtube.com/vi/Wd9imJLWOls/hqdefault.jpg",
+        watchUrl: "https://www.youtube.com/watch?v=Wd9imJLWOls&t=323s",
+        synopsis: "วิดีโอที่คุณสั่งนำเข้าเข้าระบบ Gongjoan cine (ตั้งเวลาเริ่มต้นที่ 323 วินาที / 05:23)"
+      }
+    ];
+
+    let currentCategory = 'ทั้งหมด';
+    let searchQuery = '';
+    let activeModalMovieId = null;
+
+    function getAverageRating(movie) {
+      if (!movie.votes) return "0.0";
+      return (movie.ratingSum / movie.votes).toFixed(1);
+    }
+
+    function formatSecondsToMinSec(sec) {
+      const s = Math.max(0, parseInt(sec, 10) || 0);
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function buildYouTubeEmbedUrl(videoId, startSeconds = 0) {
+      const params = new URLSearchParams({
+        rel: '0',
+        modestbranding: '1',
+        playsinline: '1',
+        autoplay: '1'
+      });
+      if (startSeconds > 0) {
+        params.set('start', String(startSeconds));
+      }
+      return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+    }
+
+    function showToast(message, iconClass = 'fa-circle-check text-accentYellow') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 bg-[#161820] border border-accentYellow/40 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs sm:text-sm animate-fade-in';
+      toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2400);
+    }
+
+    function updateFavoriteCounts() {
+      const count = moviesData.filter(m => m.isFavorite).length;
+      const pill = document.getElementById('fav-count-pill');
+      if (pill) pill.textContent = count;
+    }
+
+    function renderMovies() {
+      const grid = document.getElementById('movies-grid');
+      const emptyState = document.getElementById('empty-state');
+      const sortBy = document.getElementById('sort-select').value;
+
+      let list = moviesData.filter((m) => {
+        const catMatch =
+          currentCategory === 'ทั้งหมด' ||
+          (currentCategory === 'รายการโปรด' ? m.isFavorite : m.category === currentCategory);
+        const q = searchQuery.trim().toLowerCase();
+        const searchMatch =
+          !q ||
+          m.title.toLowerCase().includes(q) ||
+          m.id.toLowerCase().includes(q) ||
+          m.category.toLowerCase().includes(q);
+        return catMatch && searchMatch;
+      });
+
+      if (sortBy === 'rating') {
+        list.sort((a, b) => parseFloat(getAverageRating(b)) - parseFloat(getAverageRating(a)));
+      } else if (sortBy === 'likes') {
+        list.sort((a, b) => b.likes - a.likes);
+      }
+
+      document.getElementById('results-count').textContent = `แสดง ${list.length} เรื่อง`;
+      updateFavoriteCounts();
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = list.map((movie) => {
+        const avg = getAverageRating(movie);
+        const startLabel = movie.startSeconds > 0 ? `เริ่ม ${formatSecondsToMinSec(movie.startSeconds)}` : 'เริ่มต้นคลิป';
+        const likeClass = movie.isLiked ? 'fa-solid fa-heart text-accentYellow' : 'fa-regular fa-heart text-gray-300';
+        const favClass = movie.isFavorite ? 'fa-solid fa-bookmark text-accentYellow' : 'fa-regular fa-bookmark text-white';
+
+        return `
+          <article class="group bg-cardDark hover:bg-cardHover border border-white/10 hover:border-accentYellow/50 rounded-2xl overflow-hidden shadow-lg transition-all flex flex-col justify-between">
+            <div>
+              <div onclick="openPlayerModal('${movie.id}')" class="relative aspect-video bg-black overflow-hidden cursor-pointer">
+                <img
+                  src="${movie.poster}"
+                  alt="${movie.title}"
+                  loading="lazy"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  onerror="this.src='https://placehold.co/640x360/090A0D/F5C518?text=Gongjoan+cine'"
+                >
+                <div class="absolute inset-0 bg-black/30 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+                  <div class="w-12 h-12 rounded-full bg-accentYellow text-black flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-play ml-0.5 text-sm"></i>
+                  </div>
+                </div>
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md bg-black/80 text-accentYellow border border-accentYellow/30 text-[11px] font-semibold">
+                  ${movie.category}
+                </span>
+                <button
+                  type="button"
+                  onclick="toggleFavorite('${movie.id}', event)"
+                  class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/75 hover:bg-black flex items-center justify-center border border-white/15 transition-colors"
+                  title="บันทึกรายการโปรด"
+                >
+                  <i class="${favClass} text-xs"></i>
+                </button>
+                <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-black/85 text-white text-[11px] font-medium border border-white/10">
+                  ${startLabel}
+                </span>
+              </div>
+
+              <div class="p-4 pb-2">
+                <h2 onclick="openPlayerModal('${movie.id}')" class="font-display font-semibold text-base text-white group-hover:text-accentYellow transition-colors cursor-pointer line-clamp-1">
+                  ${movie.title}
+                </h2>
+                <p class="text-xs text-gray-400 mt-1 line-clamp-1">${movie.channel}</p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 mt-2 border-t border-white/10 flex items-center justify-between">
+              <div onclick="openPlayerModal('${movie.id}')" class="flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-star text-accentYellow text-xs"></i>
+                <span class="text-xs font-bold text-white">${avg}</span>
+                <span class="text-[11px] text-gray-400">(${movie.votes})</span>
+              </div>
+
+              <button
+                type="button"
+                onclick="toggleLike('${movie.id}', event)"
+                class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-accentYellow/15 transition-colors"
+              >
+                <i class="${likeClass} text-xs"></i>
+                <span class="text-xs font-semibold ${movie.isLiked ? 'text-accentYellow' : 'text-gray-200'}">${movie.likes}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleLike(movieId, event) {
+      if (event) event.stopPropagation();
+      const movie = moviesData.find(m => m.id === movieId);
+      if (!movie) return;
+      movie.isLiked = !movie.isLiked;
+      movie.likes += movie.isLiked ? 1 : -1;
+      renderMovies();
+      if (activeModalMovieId === movieId) updateModalUI(movie);
+    }
+
+    function toggleFavorite(movieId, event) {
+      if (event) event.stopPropagation();
+      const movie = moviesData.find(m => m.id === movieId);
+      if (!movie) return;
+      movie.isFavorite = !movie.isFavorite;
+      showToast(
+        movie.isFavorite ? `เพิ่ม "${movie.title}" ในรายการโปรดแล้ว` : `นำ "${movie.title}" ออกจากรายการโปรดแล้ว`,
+        'fa-bookmark text-accentYellow'
+      );
+      renderMovies();
+      if (activeModalMovieId === movieId) updateModalUI(movie);
+    }
+
+    function rateMovie(movieId, stars) {
+      const movie = moviesData.find(m => m.id === movieId);
+      if (!movie) return;
+      if (movie.userRating === 0) {
+        movie.ratingSum += stars;
+        movie.votes += 1;
+      } else {
+        movie.ratingSum = movie.ratingSum - movie.userRating + stars;
+      }
+      movie.userRating = stars;
+      showToast(`ให้คะแนน ${stars} ดาวเรียบร้อยแล้ว`, 'fa-star text-accentYellow');
+      renderMovies();
+      updateModalUI(movie);
+    }
+
+    function openPlayerModal(movieId) {
+      const movie = moviesData.find(m => m.id === movieId);
+      if (!movie) return;
+
+      activeModalMovieId = movieId;
+      const modal = document.getElementById('player-modal');
+      const iframe = document.getElementById('youtube-player-frame');
+
+      document.getElementById('modal-category-badge').textContent = movie.category;
+      document.getElementById('modal-header-title').textContent = movie.title;
+      document.getElementById('modal-title').textContent = movie.title;
+      document.getElementById('modal-channel').textContent = movie.channel;
+      document.getElementById('modal-synopsis').textContent = movie.synopsis;
+      document.getElementById('modal-external-yt').href = movie.watchUrl;
+
+      const startBadge = document.getElementById('modal-start-badge');
+      if (movie.startSeconds > 0) {
+        startBadge.textContent = `เริ่มที่ ${formatSecondsToMinSec(movie.startSeconds)} (${movie.startSeconds}s)`;
+        startBadge.classList.remove('hidden');
+      } else {
+        startBadge.classList.add('hidden');
+      }
+
+      iframe.src = buildYouTubeEmbedUrl(movie.id, movie.startSeconds);
+
+      updateModalUI(movie);
+      renderCommentsList([]);
+
+      if (window.GongjoanRealtimeComments) {
+        window.GongjoanRealtimeComments.subscribe(movie.id, (targetId, comments) => {
+          if (String(activeModalMovieId) === String(targetId)) {
+            renderCommentsList(comments);
+          }
+        });
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePlayerModal() {
+      const modal = document.getElementById('player-modal');
+      const iframe = document.getElementById('youtube-player-frame');
+      activeModalMovieId = null;
+      iframe.src = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function updateModalUI(movie) {
+      const likeBtn = document.getElementById('modal-like-btn');
+      const likeIcon = document.getElementById('modal-like-icon');
+      document.getElementById('modal-like-count').textContent = movie.likes;
+
+      if (movie.isLiked) {
+        likeBtn.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl bg-accentYellow/20 border border-accentYellow text-accentYellow text-xs sm:text-sm font-semibold transition-all';
+        likeIcon.className = 'fa-solid fa-heart animate-heart';
+      } else {
+        likeBtn.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs sm:text-sm font-medium transition-all';
+        likeIcon.className = 'fa-regular fa-heart';
+      }
+
+      const favIcon = document.getElementById('modal-fav-icon');
+      const favText = document.getElementById('modal-fav-text');
+      if (movie.isFavorite) {
+        favIcon.className = 'fa-solid fa-bookmark text-accentYellow';
+        favText.textContent = 'อยู่ในรายการโปรดแล้ว';
+      } else {
+        favIcon.className = 'fa-regular fa-bookmark';
+        favText.textContent = 'เพิ่มในรายการโปรด';
+      }
+
+      document.getElementById('modal-avg-rating').textContent = getAverageRating(movie);
+      document.getElementById('modal-total-votes').textContent = movie.votes;
+
+      const statusEl = document.getElementById('user-rating-status');
+      statusEl.textContent = movie.userRating > 0
+        ? `คุณให้คะแนน ${movie.userRating} ดาว`
+        : 'แตะที่ดาวเพื่อให้คะแนน';
+
+      document.querySelectorAll('#interactive-stars .star-btn').forEach((btn) => {
+        const val = parseInt(btn.dataset.star, 10);
+        btn.classList.toggle('text-accentYellow', val <= movie.userRating);
+        btn.classList.toggle('text-gray-600', val > movie.userRating);
+      });
+    }
+
+    function handleModalLike() {
+      if (activeModalMovieId) toggleLike(activeModalMovieId);
+    }
+
+    function handleModalFavorite() {
+      if (activeModalMovieId) toggleFavorite(activeModalMovieId);
+    }
+
+    function renderCommentsList(comments) {
+      const listEl = document.getElementById('comments-list');
+      const badgeEl = document.getElementById('comment-count-badge');
+      const items = Array.isArray(comments) ? comments : [];
+
+      badgeEl.textContent = items.length;
+
+      if (items.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-gray-500 text-center py-5">ยังไม่มีคอมเมนต์ เริ่มพิมพ์ข้อความแรกได้เลย</p>';
+        return;
+      }
+
+      listEl.innerHTML = items.map((c) => `
+        <div class="bg-cardDark border border-white/10 rounded-xl p-2.5 space-y-1 animate-fade-in">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-accentYellow truncate">${escapeHtml(c.user)}</span>
+            <span class="text-[10px] text-gray-400 shrink-0">${escapeHtml(c.time)}</span>
+          </div>
+          <p class="text-xs text-white leading-relaxed break-words">${escapeHtml(c.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function submitComment(event) {
+      event.preventDefault();
+      if (!activeModalMovieId) return;
+
+      const authorInput = document.getElementById('comment-author-input');
+      const textInput = document.getElementById('comment-input');
+      const text = textInput.value.trim();
+      if (!text) return;
+
+      if (window.GongjoanRealtimeComments) {
+        await window.GongjoanRealtimeComments.publish(activeModalMovieId, authorInput.value, text);
+      }
+
+      textInput.value = '';
+      showToast('ส่งคอมเมนต์เรียลไทม์แล้ว', 'fa-comment-dots text-accentYellow');
+    }
+
+    // Category & Search Controls
+    document.querySelectorAll('.cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setQuickFilter(btn.dataset.cat);
+      });
+    });
+
+    function setQuickFilter(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach((b) => {
+        const active = b.dataset.cat === cat;
+        b.className = active
+          ? 'cat-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-accentYellow text-black transition-all whitespace-nowrap'
+          : 'cat-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-cardDark text-gray-300 hover:text-white border border-white/10 transition-all whitespace-nowrap';
+      });
+      renderMovies();
+    }
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      document.getElementById('clear-search').classList.toggle('hidden', searchQuery.length === 0);
+      renderMovies();
+    });
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      searchQuery = '';
+      document.getElementById('clear-search').classList.add('hidden');
+      renderMovies();
+    }
+
+    function resetFilters() {
+      clearSearch();
+      setQuickFilter('ทั้งหมด');
+    }
+
+    function copyCurrentUrl() {
+      const temp = document.createElement('input');
+      temp.value = window.location.href;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('คัดลอกลิงก์ Gongjoan cine แล้ว', 'fa-link text-accentYellow');
+    }
+
+    document.querySelectorAll('#interactive-stars .star-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (activeModalMovieId) {
+          rateMovie(activeModalMovieId, parseInt(btn.dataset.star, 10));
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeModalMovieId) {
+        closePlayerModal();
+      }
+    });
+
+    document.getElementById('player-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'player-modal') {
+        closePlayerModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMovies();
+    });
+  </script>
+</body>
+</html>
